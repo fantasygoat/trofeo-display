@@ -225,10 +225,8 @@ void standby_draw_page(uint32_t fb) {
     display_standby_rect(fb, FRAME_X0, FRAME_Y0, FRAME_LINE, FRAME_H, STANDBY_BORDER);
     display_standby_rect(fb, FRAME_X0 + FRAME_W - FRAME_LINE, FRAME_Y0, FRAME_LINE, FRAME_H, STANDBY_BORDER);
 
-    /* Title block */
-    display_standby_rect(fb, 96u, 104u, 10u, 254u, STANDBY_ACCENT);
-    draw_text(fb, 140u, 118u, 10u, 0xFFFFu, "TROFEO VISION");
-    draw_text(fb, 142u, 228u, 5u, STANDBY_SUB, "OPEN USB DISPLAY 1920X462");
+    /* Title block: stock branding removed. Drop a custom logo here later via
+     * draw_custom_logo(fb) (see standby.h) if desired; left blank for now. */
 
     /* Version and refresh rate, right-aligned in the top right corner */
     draw_text(fb, INFO_RIGHT - text_width(FW_VERSION_STR, 3u), 52u, 3u, STANDBY_MUTED, FW_VERSION_STR);
