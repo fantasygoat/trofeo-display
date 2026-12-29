@@ -1,6 +1,15 @@
 #ifndef TROFEO_BOOT_AB_H
 #define TROFEO_BOOT_AB_H
 
+/* Custom build: once an image has been confirmed healthy even once, power cuts / brown-outs
+ * never send the panel back to stock. A fresh (untrusted) OTA still falls back to stock on its
+ * first failed boot, so a bad flash is recoverable; only an image that has proven itself is sticky.
+ * Set to 0 for upstream behaviour (3 unconfirmed boots -> stock). Deliberate return to stock is
+ * still possible with `trofeo open-reboot-stock`. */
+#ifndef TDOF_TRUSTED_NEVER_STOCK
+#define TDOF_TRUSTED_NEVER_STOCK 1
+#endif
+
 #include <stdint.h>
 
 /* Software A/B Dual-Firmware Switching & Anti-Brick Failsafe

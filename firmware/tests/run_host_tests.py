@@ -17,18 +17,24 @@ def main() -> int:
     if not cc:
         print("No host C compiler found", file=sys.stderr)
         return 2
+    rc = 0
     with tempfile.TemporaryDirectory() as tmp:
-        exe = Path(tmp) / "test_boot_settings"
-        cmd = [
-            cc, "-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-DTDOF_HOST_TEST",
-            "-fsanitize=undefined", f"-I{FW / 'include'}",
-            str(FW / "tests" / "test_boot_settings.c"),
-            str(FW / "src" / "boot_ab.c"),
-            str(FW / "src" / "settings.c"),
-            "-o", str(exe),
-        ]
-        subprocess.run(cmd, check=True)
-        return subprocess.run([str(exe)]).returncode
+        # run once with the custom sticky-image policy (default) and once with upstream behaviour
+        for mode in (1, 0):
+            exe = Path(tmp) / f"test_boot_settings_{mode}"
+            cmd = [
+                cc, "-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-DTDOF_HOST_TEST",
+                f"-DTDOF_TRUSTED_NEVER_STOCK={mode}",
+                "-fsanitize=undefined", f"-I{FW / 'include'}",
+                str(FW / "tests" / "test_boot_settings.c"),
+                str(FW / "src" / "boot_ab.c"),
+                str(FW / "src" / "settings.c"),
+                "-o", str(exe),
+            ]
+            subprocess.run(cmd, check=True)
+            print(f"== TDOF_TRUSTED_NEVER_STOCK={mode}")
+            rc |= subprocess.run([str(exe)]).returncode
+    return rc
 
 
 if __name__ == "__main__":

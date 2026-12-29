@@ -192,6 +192,14 @@ int boot_ab_enter(boot_ab_info_t *out_info, int allow_soft_rescue) {
      */
     int soft_rescue = 0;
     uint32_t limit = trusted ? 3u : 1u;
+#if TDOF_TRUSTED_NEVER_STOCK
+    if (trusted) {
+        if (fails) {
+            uart1_puts("[BOOT_AB] Previous boot(s) interrupted; trusted image stays (no stock fallback).\n");
+        }
+        fails = 0u;
+    }
+#endif
     if (fails >= limit) {
         uart1_puts("[BOOT_AB] RESCUE TRIGGERED! ");
         uart1_put_u32(fails);

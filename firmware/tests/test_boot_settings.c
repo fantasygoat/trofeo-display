@@ -128,6 +128,22 @@ static void test_trusted_image_tolerates_two_interruptions(void) {
 }
 
 static void test_trusted_image_three_interruptions_go_stock(void) {
+#if TDOF_TRUSTED_NEVER_STOCK
+    /* custom build: a trusted image survives any number of interrupted boots */
+    factory_reset();
+    CHECK(power_on(1, NULL) == BOOT_RAN);
+    for (int i = 0; i < 40; ++i) CHECK(power_on(0, NULL) == BOOT_RAN);
+    boot_ab_info_t ab;
+    CHECK(power_on(1, &ab) == BOOT_RAN);
+    CHECK(ab.trusted);
+    stock_is_selected(0);
+    /* ...but an untrusted fresh image still falls back on its first failed boot */
+    factory_reset();
+    CHECK(power_on(0, NULL) == BOOT_RAN);
+    CHECK(power_on(0, NULL) == BOOT_STOCK);
+    stock_is_selected(1);
+    return;
+#endif
     factory_reset();
     CHECK(power_on(1, NULL) == BOOT_RAN);
     CHECK(power_on(0, NULL) == BOOT_RAN);
@@ -138,6 +154,9 @@ static void test_trusted_image_three_interruptions_go_stock(void) {
 }
 
 static void test_bad_settings_are_reset_before_going_stock(void) {
+#if TDOF_TRUSTED_NEVER_STOCK
+    return; /* upstream stock-fallback behaviour; covered by the TDOF_TRUSTED_NEVER_STOCK=0 run */
+#endif
     factory_reset();
     CHECK(power_on(1, NULL) == BOOT_RAN);
     settings_load();
@@ -156,6 +175,9 @@ static void test_bad_settings_are_reset_before_going_stock(void) {
 }
 
 static void test_soft_rescue_then_failure_goes_stock(void) {
+#if TDOF_TRUSTED_NEVER_STOCK
+    return; /* upstream stock-fallback behaviour; covered by the TDOF_TRUSTED_NEVER_STOCK=0 run */
+#endif
     factory_reset();
     CHECK(power_on(1, NULL) == BOOT_RAN);
     settings_load();
@@ -169,6 +191,9 @@ static void test_soft_rescue_then_failure_goes_stock(void) {
 }
 
 static void test_rotation_keeps_trust_and_failures(void) {
+#if TDOF_TRUSTED_NEVER_STOCK
+    return; /* upstream stock-fallback behaviour; covered by the TDOF_TRUSTED_NEVER_STOCK=0 run */
+#endif
     factory_reset();
     for (int i = 0; i < 40; ++i) {
         CHECK(power_on(1, NULL) == BOOT_RAN);
